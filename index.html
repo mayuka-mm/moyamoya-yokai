@@ -170,14 +170,15 @@ const mix=(a,b,k)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')';
 {const n=document.createElement('canvas');n.width=n.height=220;const q=n.getContext('2d'),d=q.createImageData(220,220);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}q.putImageData(d,0,0);const e=$('#grain').style;e.backgroundImage='url('+n.toDataURL()+')';e.backgroundSize='110px'}
 function grad(g,y0,y1,...c){const q=g.createLinearGradient(0,y0,0,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q}
 function glow(g,x,y,r,rgb,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba('+rgb+','+a+')');q.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
-let t0=0;const rnd=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
+let t0=0,last=0;const rnd=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
 function dolphin(g,x,y,s,a,t){g.save();g.translate(x,y);g.scale(s,s);g.rotate(Math.sin(t*.6)*.1);g.fillStyle='rgba(12,66,100,'+a+')';g.beginPath();g.moveTo(62,2);g.quadraticCurveTo(52,-4,46,-6);g.quadraticCurveTo(26,-19,2,-15);g.quadraticCurveTo(-6,-27,-17,-27);g.quadraticCurveTo(-11,-19,-13,-12);g.quadraticCurveTo(-38,-7,-58,3+Math.sin(t*2)*3);g.quadraticCurveTo(-70,-6,-78,-4);g.quadraticCurveTo(-71,5,-72,15);g.quadraticCurveTo(-64,13,-56,8);g.quadraticCurveTo(-30,11,0,10);g.quadraticCurveTo(2,21,-7,28);g.quadraticCurveTo(10,24,17,9);g.quadraticCurveTo(38,9,50,5);g.quadraticCurveTo(58,6,62,2);g.fill();g.restore()}
 function frame(ms){
-  now=still?1:ms/1000;const t=t0=now,g=cx;dawn+=(dawnTo-dawn)*(still?1:.02);const k=dawn;
+  const dt=Math.min(.5,Math.max(0,ms/1000-last));last=ms/1000;const ease=v=>still?1:1-Math.pow(1-v,dt*60);
+  now=still?1:ms/1000;const t=t0=now,g=cx;dawn+=(dawnTo-dawn)*ease(.02);const k=dawn;
   if(W&&H){
     g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
     const X=W/2,base=Math.min(W*.27,H*(H<=700?.12:.135));let R=0,yy=0;
-    const put=(foot,float)=>{if(!cur)return;shownR+=(base*(.62+.13*(cur.size||3))*(cur.tex?1:cur.color?.8:.62)-shownR)*(still?1:.08);R=shownR;yy=foot-R*.9+(still?0:Math.sin(t*1.1)*float);og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,off.width,off.height);og.setTransform(D,0,0,D,X*D,yy*D);drawYokai(og,cur,R,t,calm)};
+    const put=(foot,float)=>{if(!cur)return;shownR+=(base*(.62+.13*(cur.size||3))*(cur.tex?1:cur.color?.8:.62)-shownR)*ease(.08);R=shownR;yy=foot-R*.9+(still?0:Math.sin(t*1.1)*float);og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,off.width,off.height);og.setTransform(D,0,0,D,X*D,yy*D);drawYokai(og,cur,R,t,calm)};
       g.fillStyle=grad(g,0,H,mix([72,158,184],[172,230,226],k),mix([30,112,152],[78,176,196],k),mix([14,72,112],[24,108,146],k),mix([8,46,82],[13,70,108],k));g.fillRect(0,0,W,H);
       g.save();g.globalCompositeOperation='screen';for(let i=0;i<7;i++){const x=W*(.02+i*.17)+Math.sin(t*.25+i)*18,w=16+12*(i%3),a=.13+.07*Math.sin(t*.5+i*1.7)+.05*k;const q=g.createLinearGradient(0,0,0,H*.62);q.addColorStop(0,'rgba(214,250,238,'+a+')');q.addColorStop(1,'rgba(214,250,238,0)');g.fillStyle=q;g.beginPath();g.moveTo(x,-5);g.lineTo(x+w,-5);g.lineTo(x+w*3.2-50,H*.62);g.lineTo(x-80,H*.62);g.fill()}g.restore();
       g.strokeStyle='rgba(235,255,248,.4)';g.lineWidth=1.2;for(let j=0;j<4;j++){g.beginPath();for(let x=0;x<=W;x+=6)g.lineTo(x,8+j*9+Math.sin(x*.03+t*.8+j*2)*5+Math.sin(x*.011-t*.5+j)*5);g.stroke()}
