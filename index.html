@@ -29,7 +29,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 #sheet{position:absolute;left:0;right:0;top:57%;bottom:0;overflow:auto;padding:0 24px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
 #sheet>*{animation:up .45s both}@keyframes up{from{opacity:0;transform:translateY(8px)}}
 @media(max-height:700px){#sheet{top:51%}h1{font-size:20px}.choices{margin-top:12px;gap:8px}.main{margin-top:14px;min-height:48px}input[type=text]{margin-top:6px;height:44px}.colors{gap:2px 8px}}
-@media(max-width:350px){#sheet{padding-left:12px;padding-right:12px}h1{font-size:18px;letter-spacing:.03em}.say{font-size:13px;letter-spacing:.02em}.choices button{padding:0 13px;font-size:15px;min-height:44px}.colors button{padding:4px 0}.main{margin-top:10px}.help{margin-top:12px}}
+@media(max-width:350px){#sheet{padding-left:12px;padding-right:12px}h1{font-size:18px;letter-spacing:.03em}.say{font-size:13px;letter-spacing:.02em}.choices button{padding:0 13px;font-size:15px;min-height:44px}.colors button{padding:4px 0}.main{margin-top:10px}.guide{text-align:center;margin-bottom:24px}
+.help{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){#sheet>*{animation:none}}
 h1{font-size:23px;line-height:1.6;font-weight:500;letter-spacing:.07em;text-wrap:balance;outline:none;overflow-wrap:anywhere;max-width:100%;white-space:pre-line}
 .b h1{font-weight:400}
@@ -67,6 +68,7 @@ canvas.mini{display:block;width:80px;height:76px;margin:0 auto}
 .detail{text-align:center;line-height:1.9}.detail canvas{width:220px;height:209px}
 .hist{list-style:none;padding:0;margin:18px 0}
 .hist li{padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}
+.guide{text-align:center;margin-bottom:24px}
 .help{margin-top:30px;text-align:center;font-size:13px;line-height:1.9;color:var(--sub)}.help a{color:var(--ink)}
 </style>
 </head>
@@ -280,6 +282,7 @@ function bar(title,label,fn){const b=el('div',null,'bar');b.append(el('h1',title
 function openZukan(){
   hush();zukan.hidden=false;sheetOff(true);zukan.scrollTop=0;zukan.replaceChildren(bar('ずかん','海にもどる',closeZukan));
   if(!list.length)zukan.append(el('p','まだだれもいません。海で会った子が、ここにならびます。','say'));
+  const v=toVoice();v.textContent='声で生まれた子に会いにいく';v.style.margin='0 0 6px';zukan.append(v,el('p','声で話して生まれた子は、ここにはいません。開いた先の右上「へや」にいます。','say guide'));
   const g=el('div',null,'grid');
   lately().forEach(y=>{const b=btn('',()=>detail(y),'card');b.append(mini(y,120,114),el('b',y.name),el('small',y.meets.length+'回会った'));g.append(b)});
   zukan.append(g,helpText());zukan.querySelector('button').focus({preventScroll:true});
