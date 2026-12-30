@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e7098">
 <title>モヤモヤ妖怪ずかん</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
@@ -12,55 +13,64 @@
 <meta name="apple-mobile-web-app-title" content="妖怪ずかん">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--paper:#f5f3ec;--ink:#27304a;--sub:#5d6680;--line:#d5d5d2;--night:#26365e}
-*{box-sizing:border-box;margin:0}
-[hidden]{display:none!important}
-html,body{height:100%;background:#17213d;color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
+:root{--ink:#fdfaf0;--sub:rgba(253,250,240,.82);--line:rgba(253,250,240,.42);--fill:rgba(255,255,255,.07);--main:#fbf1d6;--onmain:#26345a;--bg:#14203f;--font:"Hiragino Mincho ProN","Yu Mincho",serif}
+.b{--main:#e9fbf7;--onmain:#0d4460;--bg:#0b3a5c;--fill:rgba(255,255,255,.1);--font:"Hiragino Sans","Yu Gothic",sans-serif}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
 body{display:flex;justify-content:center}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:focus-visible{outline:3px solid #7b9be0;outline-offset:2px}
-#app{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-#scene{position:relative;flex:1;min-height:190px}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#app{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;overflow:hidden}
+#scene{position:absolute;inset:0}
 #pond{position:absolute;inset:0;width:100%;height:100%;display:block}
-#toZukan{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:rgba(245,243,236,.92)}
-#sheet{background:var(--paper);border-radius:24px 24px 0 0;margin-top:-22px;position:relative;padding:22px 20px calc(20px + env(safe-area-inset-bottom));min-height:330px;max-height:66%;overflow:auto;display:flex;flex-direction:column}
-h1{font-size:21px;line-height:1.5;font-weight:600;text-wrap:balance;outline:none}
-.say{margin-top:4px;font-size:15px;line-height:1.7;color:var(--sub)}
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.choices button{min-height:52px;padding:6px 4px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:16px}
-.choices button:active{background:#e4eaf6}
-.choices.two{grid-template-columns:1fr 1fr}
-.colors{grid-template-columns:repeat(4,1fr)}
-.colors button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 0;font-size:14px}
-.colors i{width:30px;height:30px;border-radius:50%}
-.main{width:100%;min-height:54px;margin-top:16px;border:0;border-radius:27px;background:var(--night);color:#fff;font-size:18px}
-.quiet{align-self:center;min-height:44px;margin-top:6px;padding:0 16px;border:0;background:none;color:var(--sub);font-size:15px;text-decoration:underline;text-underline-offset:4px}
-input[type=text]{width:100%;height:52px;margin-top:14px;padding:0 16px;border:1px solid #a9afbf;border-radius:14px;background:#fff;font-size:17px}
-input[type=range]{width:100%;height:44px;margin-top:20px;accent-color:var(--night)}
-.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--sub)}
-.old{display:flex;gap:10px;overflow-x:auto;margin:14px -20px 0;padding:2px 20px 6px}
-.old button{flex:0 0 96px;border:1px solid var(--line);border-radius:16px;background:#dfe6f1;padding:6px 4px 9px;font-size:14px}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:overlay}
+#toZukan{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:12px;min-height:44px;padding:0 14px;border:0;background:none;letter-spacing:.14em;font-size:15px}
+#sheet{position:absolute;left:0;right:0;top:57%;bottom:0;overflow:auto;padding:0 24px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
+#sheet>*{animation:up .45s both}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media(max-height:700px){#sheet{top:51%}h1{font-size:20px}.choices{margin-top:12px;gap:8px}.main{margin-top:14px;min-height:48px}input[type=text]{margin-top:6px;height:44px}.colors{gap:2px 8px}}
+@media(max-width:350px){#sheet{padding-left:12px;padding-right:12px}h1{font-size:18px;letter-spacing:.03em}.say{font-size:13px;letter-spacing:.02em}.choices button{padding:0 13px;font-size:15px;min-height:44px}.colors button{padding:4px 0}.main{margin-top:10px}.help{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){#sheet>*{animation:none}}
+h1{font-size:23px;line-height:1.6;font-weight:500;letter-spacing:.07em;text-wrap:balance;outline:none;overflow-wrap:anywhere;max-width:100%;white-space:pre-line}
+.b h1{font-weight:400}
+#toZukan{background:rgba(9,58,92,.5);border-radius:22px;padding:0 18px}
+#zukan{background:linear-gradient(#17678f,#0b3a5c 70%)}
+.say{margin-top:2px;font-size:14px;line-height:1.8;letter-spacing:.05em;color:var(--sub)}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:11px 10px;margin-top:18px}
+.choices button{min-height:46px;padding:0 20px;border:1px solid var(--line);border-radius:23px;background:var(--fill);font-size:16px;letter-spacing:.05em}
+.choices button:active{background:var(--line)}
+.colors{display:grid;grid-template-columns:repeat(4,70px);gap:8px}
+.colors button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:6px 0;font-size:13px}
+.colors i{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.main{min-width:210px;min-height:52px;margin-top:22px;padding:0 30px;border:0;border-radius:26px;background:var(--main);color:var(--onmain);font-size:17px;letter-spacing:.1em;flex:none}
+.quiet{min-height:44px;margin-top:6px;padding:0 16px;border:0;background:none;color:var(--sub);font-size:14px;letter-spacing:.06em;flex:none}
+input[type=text]{width:100%;max-width:300px;height:48px;margin-top:14px;padding:0 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:18px;text-align:center;flex:none}
+input::placeholder{color:var(--sub);opacity:1;font-size:15px}
+input[type=range]{width:100%;max-width:290px;height:44px;margin-top:20px;accent-color:var(--main);-webkit-appearance:none;appearance:none;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:currentColor;opacity:.75}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--main);border:0}
+.ends{display:flex;justify-content:space-between;width:290px;font-size:13px;color:var(--sub)}
+.old{display:flex;gap:6px;overflow-x:auto;max-width:100%;margin-top:12px;flex:none}
+.old button{flex:0 0 88px;border:0;background:none;padding:4px 0 8px;font-size:13px}
 .old span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 canvas.mini{display:block;width:80px;height:76px;margin:0 auto}
-#zukan{position:absolute;inset:0;background:var(--paper);overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 20px 40px}
+#zukan{position:absolute;inset:0;z-index:3;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 24px 40px}
 .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.bar button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{border:0;border-radius:18px;background:#dfe6f1;padding:12px 8px 14px;text-align:center;min-width:0}
-.card canvas{width:120px;height:114px}
+.bar button{min-height:44px;border:0;background:none;font-size:14px;letter-spacing:.08em;color:var(--sub)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 12px}
+.card{border:0;background:none;padding:4px;text-align:center;min-width:0}
+.card canvas{width:132px;height:125px}
 .card b,.card small{display:block;overflow-wrap:anywhere}
-.card b{font-weight:600;font-size:16px}.card small{font-size:13px;color:#4b5570;margin-top:3px}
-.detail{text-align:center}.detail canvas{width:220px;height:209px}
-.hist{list-style:none;padding:0;margin:18px 0;text-align:left}
-.hist li{padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
-.help{margin-top:28px;font-size:14px;line-height:1.8;color:var(--sub)}
-.help a{color:var(--ink)}
+.card b{font-weight:500;font-size:17px;letter-spacing:.08em}.card small{font-size:12px;color:var(--sub);margin-top:4px}
+.detail{text-align:center;line-height:1.9}.detail canvas{width:220px;height:209px}
+.hist{list-style:none;padding:0;margin:18px 0}
+.hist li{padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}
+.help{margin-top:30px;text-align:center;font-size:13px;line-height:1.9;color:var(--sub)}.help a{color:var(--ink)}
 </style>
 </head>
 <body>
-<main id="app">
-  <div id="scene"><canvas id="pond" role="img" aria-label="月の出ている池に、妖怪がいる"></canvas><button id="toZukan">ずかん</button></div>
+<main id="app"><script>document.body.className="b"</script>
+  <div id="scene"><canvas id="pond" role="img" aria-label="光のさす海に、妖怪がいる"></canvas><div id="grain"></div><button id="toZukan">ずかん</button></div>
   <section id="sheet" aria-live="polite"></section>
   <section id="zukan" hidden></section>
 </main>
@@ -68,7 +78,7 @@ canvas.mini{display:block;width:80px;height:76px;margin:0 auto}
 'use strict';
 const KEY='yokai_zukan_v1';
 const PLACES=['あたま','のど','かた','むね','おなか','わからない'];
-const COLORS={'灰色':'#8b93a3','赤':'#d0605c','ピンク':'#e39ab0','黄色':'#e2bd5a','緑':'#79ab83','青':'#6a94cf','むらさき':'#9a83c2','黒':'#4a4c5e'};
+const COLORS={'灰色':'#9a9fae','赤':'#c2685e','ピンク':'#dca3a8','黄色':'#d9b566','緑':'#85a889','青':'#6f93b8','むらさき':'#9184ad','黒':'#50526a'};
 const TEX={kata:['かたい',['ゴツリン','カッチン','コツブ']],doro:['ドロドロ',['ドロロン','ネバリン','トロンボ']],fuwa:['ふわふわ',['モフリン','フワワン','ワタゲ']],chiku:['ちくちく',['チクリン','トゲマル','イガボウ']],zara:['ざらざら',['ジャリン','ザラッペ','スナボウ']],moku:['けむりみたい',['モクモン','ケムリン','モワリ']]};
 const VOICES=['ちゃんとして','まだ足りない','どうせ無理','だまっている'];
 const SILENT='だまっている';
@@ -107,78 +117,75 @@ function trace(g,p,smooth){
   g.closePath();
 }
 function drawYokai(g,y,R,t,calm){
-  const col=COLORS[y.color]||'#a9b2c6',s=y.seed||1,smooth=!['kata','chiku'].includes(y.tex);
-  const breathe=1+.018*Math.sin(t*1.6);
-  g.save();g.scale(1/breathe,breathe);g.lineJoin='round';g.lineCap='round';
-  if(!y.tex)g.globalAlpha=.55;
-  const dark=shade(col,-.32);
-  if(y.place==='あたま'){g.fillStyle=dark;[-1,1].forEach(d=>{g.beginPath();g.moveTo(d*R*.62,-R*.62);g.quadraticCurveTo(d*R*.85,-R*1.2,d*R*.55,-R*1.42);g.quadraticCurveTo(d*R*.42,-R*1.05,d*R*.2,-R*.8);g.fill()})}
-  if(y.place==='かた'){g.fillStyle=dark;[-1,1].forEach(d=>{g.beginPath();g.ellipse(d*R*.98,-R*.1,R*.34,R*.27,d*.4,0,7);g.fill()})}
-  if(y.tex==='moku'||!y.tex){g.save();g.globalAlpha*=.3;g.fillStyle=shade(col,.25);for(let k=2;k;k--){trace(g,outline({...y,seed:s+k},R*(1+.13*k),t+k),true);g.fill()}g.restore()}
-  const gr=g.createRadialGradient(-R*.35,-R*.5,R*.1,0,0,R*1.35);
-  gr.addColorStop(0,shade(col,.38));gr.addColorStop(.55,col);gr.addColorStop(1,shade(col,-.28));
-  g.fillStyle=gr;trace(g,outline(y,R,t),smooth);g.fill();
-  if(y.tex==='kata'){g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=R*.03;g.beginPath();g.moveTo(-R*.7,-R*.55);g.lineTo(-R*.45,-R*.72);g.lineTo(R*.1,-R*.7);g.stroke()}
-  if(y.tex==='zara'){g.fillStyle=dark;for(let i=0;i<34;i++){const a=i*2.4,r=R*.86*Math.sqrt((i+.5)/34);if(Math.abs(Math.sin(a)*r+R*.05)<R*.32&&Math.abs(Math.cos(a)*r)<R*.62)continue;g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r,R*.025,0,7);g.fill()}}
-  if(y.place==='おなか'){g.strokeStyle=dark;g.lineWidth=R*.05;g.beginPath();for(let a=0;a<11;a+=.2){const r=R*.022*a;g.lineTo(Math.cos(a)*r,R*.64+Math.sin(a)*r*.8)}g.stroke()}
-  if(y.place==='のど'){g.strokeStyle='#f1ead9';g.lineWidth=R*.17;g.beginPath();g.moveTo(-R*.8,R*.5);g.quadraticCurveTo(0,R*.86,R*.8,R*.5);g.stroke();g.beginPath();g.moveTo(R*.42,R*.68);g.lineTo(R*.5,R*1.02);g.stroke()}
-  if(y.place==='むね'){g.strokeStyle=dark;g.lineWidth=R*.15;[-1,1].forEach(d=>{g.beginPath();g.moveTo(d*R*.82,R*.36);g.quadraticCurveTo(d*R*.5,R*.76,d*R*.13,R*.6);g.stroke()})}
+  const col=COLORS[y.color]||'#b4bccb',s=y.seed||1,smooth=!['kata','chiku'].includes(y.tex),ink=y.color==='黒'?'#f3ead8':'#2b3048',B=true,C=false;
+  const breathe=1+.02*Math.sin(t*1.5),dark=shade(col,-.24),p=outline(y,R,t);
+  g.save();g.scale(1/breathe,breathe);g.lineJoin='round';g.lineCap='round';if(!y.tex)g.globalAlpha=.5;
+  const soft=()=>{trace(g,p,smooth);if(!smooth){g.lineWidth=R*.17;g.strokeStyle=g.fillStyle;g.stroke()}g.fill()};
+  g.fillStyle=dark;
+  if(y.tex&&y.place==='あたま')[-1,1].forEach(d=>{g.beginPath();g.moveTo(d*R*.66,-R*.55);g.quadraticCurveTo(d*R*.8,-R*1.15,d*R*.6,-R*1.36);g.quadraticCurveTo(d*R*.36,-R*1.1,d*R*.18,-R*.75);g.fill()});
+  if(y.tex&&y.place==='かた')[-1,1].forEach(d=>{g.beginPath();g.ellipse(d*R*.98,R*.06,R*.27,R*.2,d*.5,0,7);g.fill()});
+  if(y.tex==='moku'||!y.tex){g.save();g.globalAlpha*=.22;g.fillStyle=shade(col,.3);for(let k=3;k;k--){trace(g,outline({...y,tex:'moku',seed:s+k},R*(1+.12*k),t+k),true);g.fill()}g.restore()}
+  if(B){g.save();g.shadowColor=shade(col,.55);g.shadowBlur=R*.7;g.globalAlpha*=.72}
+  const gr=g.createLinearGradient(-R*.4,-R,R*.3,R);
+  if(C){gr.addColorStop(0,col);gr.addColorStop(1,col)}else{gr.addColorStop(0,shade(col,B?.55:.34));gr.addColorStop(.55,col);gr.addColorStop(1,shade(col,B?.1:-.34))}
+  g.fillStyle=gr;soft();if(B)g.restore();
+  /* 光と影：体の形の中だけに塗る */
+  g.save();trace(g,p,smooth);g.clip();
+  const a0=g.globalAlpha;
+  g.globalAlpha=a0*(C?.2:.13);g.fillStyle='#1d2547';g.beginPath();g.rect(-R*2,-R*2,R*4,R*4);g.moveTo(R*.82,-R*.2);g.ellipse(-R*.2,-R*.2,R*1.02,R*.98,0,0,7,true);g.fill('evenodd');
+  if(!C){g.globalAlpha=a0*(B?.8:.6);g.shadowColor='#fff6dc';g.shadowBlur=R*.14;g.strokeStyle=B?'rgba(240,255,252,.75)':'rgba(255,245,218,.8)';g.lineWidth=R*.045;g.translate(R*.015,R*.03);trace(g,p,smooth);g.stroke();g.translate(-R*.015,-R*.03);g.shadowBlur=0}
+  if(B){g.globalAlpha=a0*.3;g.fillStyle='#fff';g.beginPath();g.ellipse(-R*.38,-R*.55,R*.24,R*.1,-.55,0,7);g.fill()}
+  if(y.tex==='zara'){g.globalAlpha=a0*.55;g.fillStyle=C?'#fbf4e6':shade(col,.45);for(let i=0;i<60;i++){const a=i*2.4,r=R*.95*Math.sqrt((i+.5)/60),X=Math.cos(a)*r,Y=Math.sin(a)*r;if(Math.abs(Y-R*.08)<R*.27&&Math.abs(X)<R*.58)continue;g.beginPath();g.arc(X,Y,R*(.014+.01*(i%3)),0,7);g.fill()}}
+  g.restore();
+  if(y.tex&&y.place==='おなか'){g.strokeStyle=dark;g.lineWidth=R*.035;g.beginPath();for(let a=0;a<10;a+=.2){const r=R*.02*a;g.lineTo(Math.cos(a)*r,R*.6+Math.sin(a)*r*.85)}g.stroke()}
+  if(y.tex&&y.place==='のど'){g.strokeStyle='#f3e7cf';g.lineWidth=R*.13;g.beginPath();g.moveTo(-R*.76,R*.5);g.quadraticCurveTo(0,R*.8,R*.76,R*.5);g.stroke();g.lineWidth=R*.11;g.beginPath();g.moveTo(R*.4,R*.66);g.quadraticCurveTo(R*.5,R*.8,R*.43,R*(1+.03*Math.sin(t*2)));g.stroke()}
+  if(y.tex&&y.place==='むね'){g.fillStyle=shade(col,-.14);[-1,1].forEach(d=>{g.beginPath();g.ellipse(d*R*.4,R*.47,R*.15,R*.085,d*-.55,0,7);g.fill()})}
+  /* 生まれる前：モヤモヤする場所に、小さな光が灯る */
+  if(!y.tex&&y.place){const ly={'あたま':-.5,'のど':.3,'かた':.05,'むね':.38,'おなか':.55,'わからない':0}[y.place]*R,lr=R*(.42+.05*Math.sin(t*2.2));g.globalAlpha=1;(y.place==='かた'?[-.55,.55]:[0]).forEach(d=>glow(g,d*R,ly,lr,'255,246,214',.95))}
   if(y.tex){
-    const one=y.place==='わからない',gap=R*(.3+.09*(s%1)),er=R*(one?.25:.17);
-    const blink=(t+s*5)%4.6<.13;
+    const one=y.place==='わからない',gap=R*(.27+.07*(s%1)),blink=(t+s*5)%5.2<.14,ey=R*.02,lx=Math.sin(t*.45+s)*R*.018;
+    g.strokeStyle=g.fillStyle=ink;g.lineWidth=R*.036;
+    if(!one){g.save();g.globalAlpha*=.3;g.fillStyle='#e2685f';[-1,1].forEach(d=>{g.beginPath();g.ellipse(d*(gap+R*.17),R*.17,R*.1,R*.055,0,0,7);g.fill()});g.restore()}
     (one?[0]:[-gap,gap]).forEach(x=>{
-      if(calm||blink){g.strokeStyle='#27304a';g.lineWidth=R*.05;g.beginPath();g.arc(x,-R*.13,er*.8,.15*Math.PI,.85*Math.PI);g.stroke();return}
-      g.fillStyle='#fbf8ee';g.beginPath();g.ellipse(x,-R*.1,er,er*1.08,0,0,7);g.fill();
-      const lx=Math.sin(t*.5+s)*er*.22;
-      g.fillStyle='#27304a';g.beginPath();g.arc(x+lx,-R*.06,er*.58,0,7);g.fill();
-      g.fillStyle='#fff';g.beginPath();g.arc(x+lx-er*.2,-R*.13,er*.18,0,7);g.fill();
+      if(calm||blink){g.beginPath();g.arc(x,ey-R*.03,R*(one?.11:.07),.12*Math.PI,.88*Math.PI);g.stroke();return}
+      if(one){g.fillStyle='#fbf4e6';g.beginPath();g.ellipse(0,ey,R*.17,R*.14,0,0,7);g.fill();g.fillStyle='#2b3048'}
+      g.beginPath();g.ellipse(x+lx*(one?2:1),ey,R*(one?.075:.047),R*(one?.09:.064),0,0,7);g.fill();
     });
-    g.strokeStyle='#27304a';g.fillStyle='#27304a';g.lineWidth=R*.045;g.beginPath();
-    if(calm){g.arc(0,R*.2,R*.1,.1*Math.PI,.9*Math.PI);g.stroke()}
-    else if(y.voice&&y.voice!==SILENT){g.ellipse(0,R*.29,R*.1,R*(.05+.035*Math.abs(Math.sin(t*3.2))),0,0,7);g.fill()}
-    else{g.moveTo(-R*.1,R*.28);g.lineTo(R*.1,R*.28);g.stroke()}
+    g.fillStyle=ink;g.beginPath();
+    if(calm){g.arc(0,R*.15,R*.065,.12*Math.PI,.88*Math.PI);g.stroke()}
+    else if(y.voice&&y.voice!==SILENT){g.ellipse(0,R*.21,R*.045,R*(.03+.022*Math.abs(Math.sin(t*3))),0,0,7);g.fill()}
+    else{g.moveTo(-R*.05,R*.2);g.lineTo(R*.05,R*.2);g.stroke()}
   }
   g.restore();
 }
 function mini(y,w,h){const c=el('canvas',null,'mini'),d=2;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.translate(w/2,h*.56);drawYokai(g,y,h*.29,1,false);c.setAttribute('aria-hidden','true');return c}
 
-/* ---- 池 ---- */
+/* ---- 海 ---- */
 const cv=$('#pond'),cx=cv.getContext('2d'),off=document.createElement('canvas'),og=off.getContext('2d');
 let W=0,H=0,D=1,dawn=0,dawnTo=0,cur=null,calm=false,shownR=0,ripple=-9,now=0;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fit(){const r=cv.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=off.width=Math.round(W*D);cv.height=off.height=Math.round(H*D)}
 new ResizeObserver(fit).observe($('#scene'));fit();
 const mix=(a,b,k)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')';
+{const n=document.createElement('canvas');n.width=n.height=220;const q=n.getContext('2d'),d=q.createImageData(220,220);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}q.putImageData(d,0,0);const e=$('#grain').style;e.backgroundImage='url('+n.toDataURL()+')';e.backgroundSize='110px'}
+function grad(g,y0,y1,...c){const q=g.createLinearGradient(0,y0,0,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q}
+function glow(g,x,y,r,rgb,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba('+rgb+','+a+')');q.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
+let t0=0;const rnd=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
+function dolphin(g,x,y,s,a,t){g.save();g.translate(x,y);g.scale(s,s);g.rotate(Math.sin(t*.6)*.1);g.fillStyle='rgba(12,66,100,'+a+')';g.beginPath();g.moveTo(62,2);g.quadraticCurveTo(52,-4,46,-6);g.quadraticCurveTo(26,-19,2,-15);g.quadraticCurveTo(-6,-27,-17,-27);g.quadraticCurveTo(-11,-19,-13,-12);g.quadraticCurveTo(-38,-7,-58,3+Math.sin(t*2)*3);g.quadraticCurveTo(-70,-6,-78,-4);g.quadraticCurveTo(-71,5,-72,15);g.quadraticCurveTo(-64,13,-56,8);g.quadraticCurveTo(-30,11,0,10);g.quadraticCurveTo(2,21,-7,28);g.quadraticCurveTo(10,24,17,9);g.quadraticCurveTo(38,9,50,5);g.quadraticCurveTo(58,6,62,2);g.fill();g.restore()}
 function frame(ms){
-  now=still?1:ms/1000;const t=now,g=cx;
-  dawn+=(dawnTo-dawn)*(still?1:.02);
+  now=still?1:ms/1000;const t=t0=now,g=cx;dawn+=(dawnTo-dawn)*(still?1:.02);const k=dawn;
   if(W&&H){
-    g.setTransform(D,0,0,D,0,0);
-    const hz=H*.64,k=dawn;
-    let q=g.createLinearGradient(0,0,0,hz);
-    q.addColorStop(0,mix([23,33,61],[122,168,216],k));q.addColorStop(1,mix([66,86,132],[250,221,202],k));
-    g.fillStyle=q;g.fillRect(0,0,W,hz+1);
-    for(let i=0;i<46;i++){g.globalAlpha=(1-k)*(.35+.35*Math.sin(t*.8+i*2.1));if(g.globalAlpha<=0)continue;g.fillStyle='#fff';g.beginPath();g.arc((i*97.3)%W,(i*53.9)%(hz*.75),i%7?0.9:1.5,0,7);g.fill()}
-    g.globalAlpha=1;
-    const mx=W*.2,my=H*.17+k*H*.07,mr=Math.min(26,H*.07);
-    g.fillStyle='rgba(255,250,225,'+(.13-.06*k)+')';g.beginPath();g.arc(mx,my,mr*1.8,0,7);g.fill();
-    g.fillStyle='rgba(255,250,228,'+(1-.45*k)+')';g.beginPath();g.arc(mx,my,mr,0,7);g.fill();
-    [[.13,.012,[46,62,102],[142,168,190]],[.07,.021,[34,48,82],[104,142,146]]].forEach((m,j)=>{g.fillStyle=mix(m[2],m[3],k);g.beginPath();g.moveTo(0,hz);for(let x=0;x<=W;x+=6)g.lineTo(x,hz-H*m[0]*(.6+.4*Math.sin(x*m[1]+j*2+1)));g.lineTo(W,hz);g.fill()});
-    q=g.createLinearGradient(0,hz,0,H);q.addColorStop(0,mix([50,70,114],[232,212,205],k));q.addColorStop(1,mix([25,37,68],[126,170,206],k));
-    g.fillStyle=q;g.fillRect(0,hz,W,H-hz);
-    for(let i=0;i<13;i++){const y=hz+5+i*(H-hz)/13,w=mr*(.5+i*.09)*(.75+.35*Math.sin(t*1.4+i*1.9));g.fillStyle='rgba(255,250,225,'+(.6-.03*i)*(1-.3*k)+')';g.beginPath();g.ellipse(mx+Math.sin(t+i*1.3)*4,y,w,1.5,0,0,7);g.fill()}
-    if(cur){
-      const base=Math.min(W*.27,H*.24),target=base*(.58+.13*(cur.size||3));
-      shownR+=(target-shownR)*(still?1:.09);const R=shownR,yx=W*.55,yy=hz-R*.62+(still?0:Math.sin(t*1.1)*3);
-      og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,off.width,off.height);og.setTransform(D,0,0,D,yx*D,yy*D);drawYokai(og,cur,R,t,calm);
-      const foot=yy+R*.93;
-      g.globalAlpha=.36;
-      for(let y=0;y<H-foot;y+=3){const src=foot-y*1.15;if(src<4)break;g.drawImage(off,0,(src-3.4)*D,W*D,3.4*D,Math.sin(y*.22+t*2)*(1+y*.05),foot+y,W,3)}
-      g.globalAlpha=1;g.drawImage(off,0,0,off.width,off.height,0,0,W,H);
-      g.strokeStyle='rgba(255,252,235,.5)';g.lineWidth=1.4;
-      for(let i=0;i<2;i++){g.beginPath();g.ellipse(yx,foot,R*(1.02+i*.26+.03*Math.sin(t+i)),R*(.1+i*.035),0,0,Math.PI);g.stroke()}
-      const a=t-ripple;if(a>=0&&a<3.4&&!still)for(let i=0;i<4;i++){const b=a-i*.35;if(b<0)continue;g.strokeStyle='rgba(255,252,235,'+Math.max(0,.8-b*.3)+')';g.beginPath();g.ellipse(yx,foot,R+b*85,(R+b*85)*.17,0,0,7);g.stroke()}
-    }
+    g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+    const X=W/2,base=Math.min(W*.27,H*(H<=700?.12:.135));let R=0,yy=0;
+    const put=(foot,float)=>{if(!cur)return;shownR+=(base*(.62+.13*(cur.size||3))*(cur.tex?1:cur.color?.8:.62)-shownR)*(still?1:.08);R=shownR;yy=foot-R*.9+(still?0:Math.sin(t*1.1)*float);og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,off.width,off.height);og.setTransform(D,0,0,D,X*D,yy*D);drawYokai(og,cur,R,t,calm)};
+      g.fillStyle=grad(g,0,H,mix([72,158,184],[172,230,226],k),mix([30,112,152],[78,176,196],k),mix([14,72,112],[24,108,146],k),mix([8,46,82],[13,70,108],k));g.fillRect(0,0,W,H);
+      g.save();g.globalCompositeOperation='screen';for(let i=0;i<7;i++){const x=W*(.02+i*.17)+Math.sin(t*.25+i)*18,w=16+12*(i%3),a=.13+.07*Math.sin(t*.5+i*1.7)+.05*k;const q=g.createLinearGradient(0,0,0,H*.62);q.addColorStop(0,'rgba(214,250,238,'+a+')');q.addColorStop(1,'rgba(214,250,238,0)');g.fillStyle=q;g.beginPath();g.moveTo(x,-5);g.lineTo(x+w,-5);g.lineTo(x+w*3.2-50,H*.62);g.lineTo(x-80,H*.62);g.fill()}g.restore();
+      g.strokeStyle='rgba(235,255,248,.4)';g.lineWidth=1.2;for(let j=0;j<4;j++){g.beginPath();for(let x=0;x<=W;x+=6)g.lineTo(x,8+j*9+Math.sin(x*.03+t*.8+j*2)*5+Math.sin(x*.011-t*.5+j)*5);g.stroke()}
+      const dx=((t*11+W*.55)%(W+260))-130;dolphin(g,dx,H*.17+Math.sin(t*.5)*9,.92,.42,t);dolphin(g,dx-78,H*.215+Math.sin(t*.5+1)*8,.6,.28,t+1);
+      for(let i=0;i<15;i++){const x=W-((t*9+i*17)%(W+120))+40,y=H*.47+Math.sin(i*2.7)*15+Math.sin(t+i)*2;g.fillStyle='rgba(206,244,240,.4)';g.beginPath();g.ellipse(x,y,5,1.7,0,0,7);g.fill();g.beginPath();g.moveTo(x+4,y);g.lineTo(x+8,y-2.4);g.lineTo(x+8,y+2.4);g.fill()}
+      glow(g,X,H*.37,W*.5,'214,250,240',.2+.12*k);
+      put(H*(H<=700?.45:.485),7);if(cur){g.drawImage(off,0,0,W,H);const a=t-ripple;if(a>=0&&a<5&&!still)for(let i=0;i<4;i++){const b=a-i*.5;if(b<0)continue;g.strokeStyle='rgba(235,255,250,'+Math.max(0,.55-b*.2)+')';g.beginPath();g.arc(X,yy,R*1.2+b*55,0,7);g.stroke()}}
+      for(let i=0;i<20;i++){const y=H-((t*(9+i%5*4)+i*71)%(H*1.05)),x=(i*83.7)%W+Math.sin(t+i)*6,r=1.2+(i%4)*.9;g.strokeStyle='rgba(235,255,252,'+(y>H*.56?.16:.5)+')';g.lineWidth=.9;g.beginPath();g.arc(x,y,r,0,7);g.stroke()}
   }
   requestAnimationFrame(frame);
 }
@@ -194,7 +201,7 @@ function group(cls,...b){const d=el('div',null,'choices '+cls);d.append(...b);re
 const lately=()=>[...list].sort((a,b)=>b.last-a.last);
 function start(){
   calm=false;const met=lately().find(y=>y.meets.some(m=>m.day===today()));
-  if(met){cur={...met};calm=true;return page('今日は、'+met.name+'に会ったね。','もう、とじて大丈夫。',1,btn('もうひとり、いる',choose,'main'),btn('ずかんを見る',openZukan,'quiet'))}
+  if(met){cur={...met};calm=true;return page('今日は、\n'+met.name+'に会ったね。','もう、とじて大丈夫。',1,btn('もうひとり、いる',choose,'main'),btn('ずかんを見る',openZukan,'quiet'))}
   choose();
 }
 function choose(){
@@ -206,7 +213,7 @@ function choose(){
 }
 function askPlace(){page('いま、どこにいる？','モヤモヤする場所をひとつ。',.05,group('',...PLACES.map(p=>btn(p,()=>{cur.place=p;askColor()}))))}
 function askColor(){page('何色をしてる？','なんとなくで大丈夫。',.15,group('colors',...Object.entries(COLORS).map(([n,c])=>{const b=btn('',()=>{cur.color=n;askTex()}),i=el('i');i.style.background=c;b.append(i,el('span',n));return b})))}
-function askTex(){page('さわったら、どんな感じ？',null,.27,group('two',...Object.entries(TEX).map(([k,v])=>btn(v[0],()=>{cur.tex=k;askSize(askVoice)}))))}
+function askTex(){page('さわったら、どんな感じ？',null,.27,group('two',...Object.entries(TEX).map(([k,v])=>btn(v[0],()=>{cur.tex=k;ripple=now;askSize(askVoice)}))))}
 function askSize(next){
   const r=el('input');r.type='range';r.min=1;r.max=5;r.step=1;r.value=cur.size;r.setAttribute('aria-label','大きさ');r.oninput=()=>cur.size=+r.value;
   const e=el('div',null,'ends');e.append(el('span','ちいさい'),el('span','おおきい'));
@@ -220,8 +227,8 @@ function askVoice(){
   page('その子、なんて言ってる？',null,.52,group('two',...VOICES.map(v=>btn(v,()=>pick(v)))),i,btn('こう言ってる',go,'main'));
 }
 const isHeavy=v=>/死に|しにた|死ん|消え(たい|てしま|ちゃい|れ)|きえたい|いなくなりた|自殺/.test(v);
-function helpText(){const p=el('p',null,'help');p.append('ひとりで持つのがしんどい時は、話せる場所があります。',el('br'),'よりそいホットライン（24時間・無料）',el('br'));const a=el('a','0120-279-338');a.href='tel:0120279338';p.append(a);return p}
-function care(){page('その言葉、ここに置いてくれたんだね。','今日は、ゲームをここでやめてもいいよ。',.52,helpText(),btn('つづける',askName,'main'))}
+function helpText(){const p=el('p',null,'help');p.append('ひとりで持つのがしんどい時は、',el('br'),'話せる場所があります。',el('br'),'よりそいホットライン（24時間・無料）',el('br'));const a=el('a','0120-279-338');a.href='tel:0120279338';p.append(a);return p}
+function care(){page('その言葉、\nここに置いてくれたんだね。','今日は、ゲームをここでやめてもいいよ。',.52,helpText(),btn('つづける',askName,'main'))}
 function askName(){
   const c=TEX[cur.tex][1],i=field('なまえ','なまえ',12);i.value=c[Math.floor(cur.seed*97)%c.length];
   const go=()=>{cur.name=i.value.trim()||c[0];meet(false)};onEnter(i,go);
@@ -236,7 +243,7 @@ function finish(back){
   const y={...cur,last:Date.now(),meets:[...cur.meets,{day:today(),size:cur.size}]};
   const at=list.findIndex(o=>o.id===y.id);at<0?list.push(y):list[at]=y;save();cur={...y};calm=true;ripple=now;
   const n=y.meets.length;
-  page(back?y.name+'に会うのは、'+n+'回目。':y.name+'が、ずかんに入った。',canSave?'今日はここまで。とじて大丈夫。':'この画面では記録を残せませんでした。別のブラウザで開いてみてね。',1,btn('ずかんを見る',openZukan,'main'));
+  page(back?y.name+'に会うのは、\n'+n+'回目。':y.name+'が、\nずかんに入った。',canSave?'今日はここまで。とじて大丈夫。':'この画面では記録を残せませんでした。別のブラウザで開いてみてね。',1,btn('ずかんを見る',openZukan,'main'));
 }
 
 /* ---- ずかん ---- */
@@ -244,8 +251,8 @@ const sheetOff=v=>{$('#scene').inert=v;sheet.inert=v};
 function closeZukan(){zukan.hidden=true;sheetOff(false)}
 function bar(title,label,fn){const b=el('div',null,'bar');b.append(el('h1',title),btn(label,fn));return b}
 function openZukan(){
-  zukan.hidden=false;sheetOff(true);zukan.scrollTop=0;zukan.replaceChildren(bar('ずかん','池にもどる',closeZukan));
-  if(!list.length)zukan.append(el('p','まだだれもいません。池で会った子が、ここにならびます。','say'));
+  zukan.hidden=false;sheetOff(true);zukan.scrollTop=0;zukan.replaceChildren(bar('ずかん','海にもどる',closeZukan));
+  if(!list.length)zukan.append(el('p','まだだれもいません。海で会った子が、ここにならびます。','say'));
   const g=el('div',null,'grid');
   lately().forEach(y=>{const b=btn('',()=>detail(y),'card');b.append(mini(y,120,114),el('b',y.name),el('small',y.meets.length+'回会った'));g.append(b)});
   zukan.append(g,helpText());zukan.querySelector('button').focus({preventScroll:true});
