@@ -29,8 +29,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 #sheet{position:absolute;left:0;right:0;top:57%;bottom:0;overflow:auto;padding:0 24px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
 #sheet>*{animation:up .45s both}@keyframes up{from{opacity:0;transform:translateY(8px)}}
 @media(max-height:700px){#sheet{top:51%}h1{font-size:20px}.choices{margin-top:12px;gap:8px}.main{margin-top:14px;min-height:48px}input[type=text]{margin-top:6px;height:44px}.colors{gap:2px 8px}}
-@media(max-width:350px){#sheet{padding-left:12px;padding-right:12px}h1{font-size:18px;letter-spacing:.03em}.say{font-size:13px;letter-spacing:.02em}.choices button{padding:0 13px;font-size:15px;min-height:44px}.colors button{padding:4px 0}.main{margin-top:10px}.guide{text-align:center;margin-bottom:24px}
-.help{margin-top:12px}}
+@media(max-width:350px){#sheet{padding-left:12px;padding-right:12px}h1{font-size:18px;letter-spacing:.03em}.say{font-size:13px;letter-spacing:.02em}.choices button{padding:0 13px;font-size:15px;min-height:44px}.colors button{padding:4px 0}.main{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){#sheet>*{animation:none}}
 h1{font-size:23px;line-height:1.6;font-weight:500;letter-spacing:.07em;text-wrap:balance;outline:none;overflow-wrap:anywhere;max-width:100%;white-space:pre-line}
 .b h1{font-weight:400}
@@ -45,7 +44,10 @@ h1{font-size:23px;line-height:1.6;font-weight:500;letter-spacing:.07em;text-wrap
 .colors button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:6px 0;font-size:13px}
 .colors i{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
 .main{min-width:210px;min-height:52px;margin-top:22px;padding:0 30px;border:0;border-radius:26px;background:var(--main);color:var(--onmain);font-size:17px;letter-spacing:.1em;flex:none}
-.toVoice{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:1.2vh;padding:0 26px;border:1px solid var(--line);border-radius:24px;background:var(--fill);color:var(--ink);font-size:16px;letter-spacing:.06em;text-decoration:none;flex:none}
+textarea{width:100%;flex:none;height:128px;margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-radius:18px;background:rgba(8,46,78,.45);color:inherit;font:inherit;font-size:17px;line-height:1.7;resize:none}
+textarea::placeholder{color:var(--sub);opacity:1}
+@media(max-height:700px){textarea{height:92px}}
+.said{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--sub);margin-top:4px}
 .quiet{min-height:44px;margin-top:6px;padding:0 16px;border:0;background:none;color:var(--sub);font-size:14px;letter-spacing:.06em;flex:none}
 input[type=text]{width:100%;max-width:300px;height:48px;margin-top:14px;padding:0 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:18px;text-align:center;flex:none}
 input::placeholder{color:var(--sub);opacity:1;font-size:15px}
@@ -68,8 +70,6 @@ canvas.mini{display:block;width:80px;height:76px;margin:0 auto}
 .detail{text-align:center;line-height:1.9}.detail canvas{width:220px;height:209px}
 .hist{list-style:none;padding:0;margin:18px 0}
 .hist li{padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}
-.guide{text-align:center;margin-bottom:24px}
-.help{margin-top:30px;text-align:center;font-size:13px;line-height:1.9;color:var(--sub)}.help a{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -160,6 +160,9 @@ function drawYokai(g,y,R,t,calm){
     else if(y.voice&&y.voice!==SILENT){g.ellipse(0,R*.21,R*.045,R*(.03+.022*Math.abs(Math.sin(t*3))),0,0,7);g.fill()}
     else{g.moveTo(-R*.05,R*.2);g.lineTo(R*.05,R*.2);g.stroke()}
   }
+  /* ねがいの子は、頭に小さなあかりを灯す。すきの子は、まわりに光のつぶ */
+  if(y.tex&&y.kind==='ねがい'){g.globalAlpha=1;g.strokeStyle='rgba(255,248,222,.85)';g.lineWidth=R*.03;g.beginPath();g.moveTo(R*.1,-R*.85);g.quadraticCurveTo(R*.2,-R*1.3,R*.5,-R*1.28);g.stroke();glow(g,R*.52,-R*1.27,R*.36,'255,240,180',.95);g.fillStyle='#fffbe6';g.beginPath();g.arc(R*.52,-R*1.27,R*.07,0,7);g.fill()}
+  if(y.tex&&y.kind==='すき'){g.globalAlpha=1;[[-1.05,-.75],[1.12,-.5],[.86,-1.02]].forEach((q,i)=>glow(g,q[0]*R,q[1]*R,R*(.13+.04*Math.sin(t*2+i*2)),'255,250,220',.95))}
   g.restore();
 }
 function mini(y,w,h){const c=el('canvas',null,'mini'),d=2;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.translate(w/2,h*.56);drawYokai(g,y,h*.29,1,false);c.setAttribute('aria-hidden','true');return c}
@@ -223,26 +226,25 @@ koeLabel();
 const mist=()=>({id:Date.now().toString(36),seed:+(Math.random()*.9+.1).toFixed(3),size:3,place:'',color:'',tex:'',voice:'',name:'',meets:[]});
 function page(title,sub,k,...kids){
   dawnTo=k;sheet.replaceChildren();const h=el('h1',title);h.tabIndex=-1;sheet.append(h);
-  if(sub)sheet.append(el('p',sub,'say'));sheet.append(...kids.filter(Boolean));sheet.scrollTop=0;readOut(title.endsWith('？')?title.replace(/\n/g,'')+(sub?'\n'+sub:''):'');h.focus({preventScroll:true});
+  if(sub)sheet.append(el('p',sub,'say'));sheet.append(...kids.filter(Boolean));sheet.scrollTop=0;readOut(/？$|^いま、たまってること/.test(title)?title.replace(/\n/g,'')+(sub?'\n'+sub:''):'');h.focus({preventScroll:true});
 }
 function group(cls,...b){const d=el('div',null,'choices '+cls);d.append(...b);return d}
 const lately=()=>[...list].sort((a,b)=>b.last-a.last);
-function toVoice(){const a=el('a','声で話す','toVoice');a.href='https://claude.ai/artifact/XnvhvRGVcZFDpw3XYNkTpc';a.target='_blank';a.rel='noopener';a.onclick=hush;return a}
 function start(){
   calm=false;const met=lately().find(y=>y.meets.some(m=>m.day===today()));
-  if(met){cur={...met};calm=true;return page('今日は、\n'+met.name+'に会ったね。','もう、とじて大丈夫。',1,btn('もうひとり、いる',choose,'main'),toVoice(),btn('ずかんを見る',openZukan,'quiet'))}
-  choose();
+  if(met){cur={...met};calm=true;queue=[];return page('今日は、\n'+met.name+'に会ったね。','もう、とじて大丈夫。',1,btn('また話す',talk,'main'),btn('ずかんを見る',openZukan,'quiet'))}
+  talk();
 }
 function choose(){
   calm=false;cur=mist();
   if(!list.length)return askPlace();
   const row=el('div',null,'old');
   lately().slice(0,12).forEach(y=>{const b=btn('',()=>again(y));b.append(mini(y,80,76),el('span',y.name));row.append(b)});
-  page('いま、だれがいる？','前に会った子なら、その子をえらんでね。',0,row,btn('知らない子がいる',askPlace,'main'),toVoice());
+  page('いま、だれがいる？','前に会った子なら、その子をえらんでね。',0,row,btn('知らない子がいる',askPlace,'main'));
 }
-function askPlace(){page('いま、どこにいる？','モヤモヤする場所をひとつ。',.05,group('',...PLACES.map(p=>btn(p,()=>{cur.place=p;askColor()}))),list.length?null:toVoice())}
+function askPlace(){page('いま、どこにいる？','モヤモヤする場所をひとつ。',.05,group('',...PLACES.map(p=>btn(p,()=>{cur.place=p;askColor()}))))}
 function askColor(){page('何色をしてる？','なんとなくで大丈夫。',.15,group('colors',...Object.entries(COLORS).map(([n,c])=>{const b=btn('',()=>{cur.color=n;askTex()}),i=el('i');i.style.background=c;b.append(i,el('span',n));return b})))}
-function askTex(){page('さわったら、どんな感じ？',null,.27,group('two',...Object.entries(TEX).map(([k,v])=>btn(v[0],()=>{cur.tex=k;ripple=now;askSize(askVoice)}))))}
+function askTex(){page('さわったら、どんな感じ？',null,.27,group('two',...Object.entries(TEX).map(([k,v])=>btn(v[0],()=>{cur.tex=k;ripple=now;askSize(cur.said?askName:askVoice)}))))}
 function askSize(next){
   const r=el('input');r.type='range';r.min=1;r.max=5;r.step=1;r.value=cur.size;r.setAttribute('aria-label','大きさ');r.oninput=()=>cur.size=+r.value;
   const e=el('div',null,'ends');e.append(el('span','ちいさい'),el('span','おおきい'));
@@ -252,27 +254,96 @@ function field(label,ph,max){const i=el('input');i.type='text';i.maxLength=max;i
 function onEnter(i,fn){i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)fn()}}
 function askVoice(){
   const i=field('口ぐせ','ほかの言葉なら、ここに',40),go=()=>{const v=i.value.trim();if(v)pick(v);else i.focus()};onEnter(i,go);
-  const pick=v=>{cur.voice=v;isHeavy(v)?care():askName()};
+  const pick=v=>{cur.voice=v;isHeavy(v)?care(askName):askName()};
   page('その子、なんて言ってる？',null,.52,group('two',...VOICES.map(v=>btn(v,()=>pick(v)))),i,btn('こう言ってる',go,'main'));
 }
 const isHeavy=v=>/死に|しにた|死ん|消え(たい|てしま|ちゃい|れ)|きえたい|いなくなりた|自殺/.test(v);
-function helpText(){const p=el('p',null,'help');p.append('ひとりで持つのがしんどい時は、',el('br'),'話せる場所があります。',el('br'),'よりそいホットライン（24時間・無料）',el('br'));const a=el('a','0120-279-338');a.href='tel:0120279338';p.append(a);return p}
-function care(){page('その言葉、\nここに置いてくれたんだね。','今日は、ゲームをここでやめてもいいよ。',.52,helpText(),btn('つづける',askName,'main'))}
+function care(next){page('その言葉、\nここに置いてくれたんだね。','今日は、ここでやめてもいいよ。',.52,btn('つづける',next,'main'))}
 function askName(){
-  const c=TEX[cur.tex][1],i=field('なまえ','なまえ',12);i.value=c[Math.floor(cur.seed*97)%c.length];
+  const c=TEX[cur.tex][1],i=field('なまえ','なまえ',12);i.value=cur.name||c[Math.floor(cur.seed*97)%c.length];
   const go=()=>{cur.name=i.value.trim()||c[0];meet(false)};onEnter(i,go);
   page('なまえをつけるなら？','そのままでも、変えてもいいよ。',.65,i,btn('このなまえにする',go,'main'));
 }
 function again(y){cur={...y,meets:[...y.meets]};askSize(()=>meet(true))}
 function meet(back){
   const q=cur.voice===SILENT;
-  page(q?'「……」':'「'+cur.voice+'」',(q?'だまっているのは、':'と言っているのは、')+cur.name+'。'+(back?'また来たね。':''),.78,btn('いるね',()=>finish(back),'main'));
+  page(q?'「……」':'「'+cur.voice+'」',(q?'だまっているのは、':'と言っているのは、')+cur.name+'。'+(back?'また来たね。':''),.78,btn('いるね',()=>finish(back),'main'),cur.said?btn('ちょっと違う',()=>{if(back)cur={...cur,id:mist().id,meets:[],name:''};askPlace()},'quiet'):null);
 }
 function finish(back){
-  const y={...cur,last:Date.now(),meets:[...cur.meets,{day:today(),size:cur.size}]};
+  const {said,...c}=cur,m={day:today(),size:cur.size};if(said){m.voice=cur.voice;m.said=said;draft.set('')}
+  const y={...c,last:Date.now(),meets:[...cur.meets,m]};
   const at=list.findIndex(o=>o.id===y.id);at<0?list.push(y):list[at]=y;save();cur={...y};calm=true;ripple=now;
-  const n=y.meets.length;
-  page(back?y.name+'に会うのは、\n'+n+'回目。':y.name+'が、\nずかんに入った。',canSave?'今日はここまで。とじて大丈夫。':'この画面では記録を残せませんでした。別のブラウザで開いてみてね。',1,btn('ずかんを見る',openZukan,'main'));
+  const next=queue.shift(),q=said&&!isHeavy(said)&&!next&&ASK[y.kind||'もやもや'];
+  page(back?y.name+'に会うのは、\n'+y.meets.length+'回目。':y.name+'が、\nずかんに入った。',canSave?(next?null:'今日はここまで。とじて大丈夫。'):'この画面では記録を残せませんでした。別のブラウザで開いてみてね。',1,
+    next?btn('もうひとり、いる',()=>show(next),'main'):btn('ずかんを見る',openZukan,'main'),
+    q?btn('質問をひとつ聞く',()=>askMore(y,m,q[(y.meets.length-1)%q.length]),'quiet'):null);
+}
+
+/* ---- 話した言葉から、妖怪が生まれる（この画面の中だけで作る） ---- */
+let queue=[];
+const draft={get(){try{return localStorage.getItem('umi_draft')||''}catch(e){return ''}},set(v){try{localStorage.setItem('umi_draft',v)}catch(e){}}};
+const ASK={'もやもや':['その子は、いつからいる？','その子が大きくなるのは、どんな時？','その子は、ほんとうは何て言いたい？'],'ねがい':['それがかなった日、まず何をしてる？','もう少しだけ、かなっている所はある？'],'すき':['いちばん心が動いたのは、どの瞬間？','だれに話したくなった？']};
+const SUKI=/好き|すき(だ|な|！|。|$)|大好き|うれし|嬉し|楽し(い|か|み|く(て|な(っ|る)))|きれい|綺麗|感動|わくわく|ワクワク|幸せ|しあわせ|ありがた|おもしろ|面白|よかった|良かった/,NOTSUKI=/(好き|すき|うれし|嬉し|楽し|面白|おもしろ|よ|良|きれい|綺麗)[くじ]?(ゃ|では)?な(い|か)|楽しくな(い|か)/;
+const NEGAI=/(し|き|り|え|け|せ|て|べ|め|れ|ち|に|み|び|ぎ|見|出|寝|得|会い|い)たい|ほしい|欲しい|なれたら|できたら|いけたら|たらいいな|なりたく/,ITAI=/[がはもでにお、くしずろ腹頭胸喉肩]いたい|痛い|消えたい|みたい/g;
+const MOYA=/しんど|つら|辛|疲れ|つかれ|痛|いた(い|く)|重[いく]|こわ|怖|不安|心配|焦|あせ|イライラ|いらいら|腹が立|むかつ|怒|悲し|かなし|さみし|寂し|泣|嫌|いや(だ|な)|だめ|ダメ|無理|むり|できな|わから|難し|むずかし|もやもや|モヤモヤ|後悔|だるい|眠|面倒|めんど|苦し|困/;
+const kata=w=>w.replace(/[ぁ-ん]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const NOTSOUND=/^(イロ|トキ|タマ|ソロ|マス|モト|ナカ|マア|ワザ|ドキ?ド|ベツ|ヒト|オノ|タビ|ツギ|ホボ|ヨク|サラ|ハイ|モシ|ナニ|イヤ|ウン|ワタ|チョ|コレ|ソレ|ドン|ダン)$/;
+function sound(t){for(const m of t.matchAll(/([ぁ-んァ-ヶー]{2})\1/g)){const w=kata(m[1]);if(!NOTSOUND.test(w)&&w[0]!==w[1])return w+w}return ''}
+const first=(t,rows,d)=>{const r=rows.find(r=>r[1].test(t));return r?r[0]:d};
+function kindOf(u){if(isHeavy(u))return 'もやもや';const n=u.replace(ITAI,'');return NEGAI.test(n)?'ねがい':SUKI.test(u)&&!NOTSUKI.test(u)?'すき':MOYA.test(u)||sound(u)||NOTSUKI.test(u)?'もやもや':''}
+function shape(u,all,kind){
+  const w=sound(u),snd=kata(u);
+  return {w,
+    tex:first(snd,[['chiku',/チクチク|シクシク|ズキズキ|キリキリ|ピリピリ|イライラ|トゲ|ムカツ|怒|腹ガ立|痛/],['zara',/ザラ|ザワザワ|ソワソワ|ガサガサ|不安|心配|焦/],['doro',/ドロ|グチャ|ネバ|ベタベタ|グルグル|後悔|悲シ|泣/],['kata',/重[イク]|カタイ|固|硬|石|ズッシリ|緊張|ガチガチ|無理/],['fuwa',/フワ|ホッ|ワクワク|ウキウキ|ニコニコ/],['moku',/モヤ|ボンヤリ|ボーッ|ワカラ|ダル|眠|疲/]],kind==='もやもや'?'moku':'fuwa'),
+    color:first(u,[['赤',/赤|イライラ|いらいら|腹が立|怒|むかつ|痛/],['青',/青|悲し|かなし|さみし|寂し|泣/],['黒',/黒|真っ暗|こわ|怖/],['ピンク',/ピンク|好き|かわい|愛/],['黄色',/黄|うれし|嬉し|楽し|わくわく|ワクワク/],['緑',/緑|ほっと|落ち着/],['むらさき',/紫|むらさき|不安|心配|焦/],['灰色',/灰|グレー|疲れ|つかれ|だる|眠|わから/]],{'もやもや':'灰色','ねがい':'緑','すき':'ピンク'}[kind]),
+    place:first(u,[['あたま',/頭|あたま|考え/],['のど',/喉|のど|言えな/],['かた',/肩|かた(が|の|こ)|背中|首/],['おなか',/お腹|おなか|腹(?!が立|立)|子宮|胃|腰|下腹/],['むね',/胸|むね|心|気持ち/]],kind==='もやもや'?'わからない':'むね'),
+    size:first(u,[[5,/限界|めちゃくちゃ|ものすご|いっぱいいっぱい/],[2,/ちょっと|少し|すこし|なんとなく/],[4,/すご|とても|めっちゃ|すっごく|ずっと|大き/]],3)};
+}
+function units(text){
+  const out=[];
+  text.split(/[。！？!?\n]+/).forEach(p=>{
+    p=p.trim();if(!p)return;if(p.length<=36)return out.push(p);
+    let b='';p.replace(/(、|けれど|けど|から|ので|のに|んだよね|と思う|と思った|[いるただ]し(?=[^いたてまなゃゅょん]))/g,'$1\u0001').replace(/(でも|それで|あと(?=[^でに]))/g,'\u0001$1').split('\u0001').forEach(x=>{const j=kindOf(b),k=kindOf(x);if(b&&((b+x).length>30||j&&k&&j!==k)){out.push(b);b=x}else b+=x});if(b)out.push(b);
+  });
+  return out.map(u=>u.replace(/^(えっと|えーと|ええと|あの|なんか|まあ|まぁ|で、|うーん|んー|、|\s)+/,'').replace(/、$/,'').trim()).filter(Boolean);
+}
+function births(text){
+  const us=units(text),got=[];
+  us.forEach((u,i)=>{const kind=kindOf(u);if(!kind||u.length<3)return;const score=(sound(u)?3:0)+(MOYA.test(u)||SUKI.test(u)?1:0)+Math.min(u.length,24)/24,o=got.find(g=>g.kind===kind);if(!o)got.push({kind,u,i,score});else if(score>o.score)Object.assign(o,{u,i,score})});
+  if(!got.length)got.push({kind:'もやもや',u:[...us].sort((a,b)=>b.length-a.length)[0]||text,i:0});
+  got.sort((a,b)=>a.i-b.i);const used=new Set(list.map(y=>y.name));
+  return got.map(({kind,u})=>{
+    const {w,...f}=shape(got.length===1?u+' '+text:u,text,kind),voice=u.length>45?u.slice(0,45):u,old=w&&list.find(y=>y.name===w);
+    if(old)return {...old,meets:[...old.meets],size:f.size,voice,said:text,back:true};
+    if(kind==='もやもや'&&/黄色|ピンク/.test(f.color)&&!/黄|ピンク/.test(text))f.color='灰色';
+    const y={...mist(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),...f,kind,voice,said:text},c=TEX[y.tex][1];
+    y.name=w||c.find(n=>!used.has(n))||c[0];used.add(y.name);return y;
+  });
+}
+function box(label,ph,send,fn,keep){
+  const t=el('textarea');t.setAttribute('aria-label',label);t.placeholder=ph;if(keep){t.value=draft.get();t.oninput=()=>draft.set(t.value)}
+  return [t,btn(send,()=>{const v=t.value.trim();v?fn(v):t.focus()},'main')];
+}
+function talk(){
+  calm=false;cur=mist();queue=[];
+  page('いま、たまってること。','まとまってなくて大丈夫。そのまま話して。',.05,...box('いま、たまってること','キーボードのマイクを押して、わーっと話す','海に放す',listen,true),btn('選んで会う',choose,'quiet'));
+}
+function listen(text){
+  if(/^umi1:/.test(text))return welcome(text);
+  queue=births(text);const go=()=>show(queue.shift());isHeavy(text)?care(go):go();
+}
+function show(y){const {back,...c}=y;cur={...mist(),place:c.place};calm=false;cur=c;ripple=now;meet(back)}
+function askMore(y,m,q){calm=true;page(q,null,1,...box(q,'そのまま話して','こたえる',a=>{m.q=q;m.a=a;save();page('ずかんに、\nしまったよ。',canSave?'今日はここまで。とじて大丈夫。':'この画面では記録を残せませんでした。',1,btn('ずかんを見る',openZukan,'main'))}),btn('今日はここまで',start,'quiet'))}
+/* 別の場所で生まれた子を、むかえる */
+function welcome(text){
+  try{
+    const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.slice(5).replace(/\s/g,'')),c=>c.charCodeAt(0)))),st=(v,n)=>String(v||'').slice(0,n);
+    if(!TEX[o.tex]||!COLORS[o.color]||!PLACES.includes(o.place)||!Array.isArray(o.meets)||!o.meets.length)throw 0;
+    const size=v=>Math.min(5,Math.max(1,Math.round(+v)||3));
+    const y={id:st(o.id,30),seed:+o.seed||.5,size:size(o.size),place:o.place,color:o.color,tex:o.tex,voice:st(o.voice,60),name:st(o.name,12),kind:ASK[o.kind]?o.kind:'もやもや',last:+o.last||Date.now(),meets:o.meets.map(m=>({day:/^\d+-\d+-\d+$/.test(m.day)?m.day:today(),size:size(m.size),voice:st(m.voice,60),said:st(m.said,3000)}))};
+    if(!list.some(x=>x.id===y.id)){list.push(y);save()}
+    draft.set('');cur={...y};calm=true;ripple=now;page(y.name+'が、\nずかんに来た。','おかえり。',1,btn('ずかんを見る',openZukan,'main'));
+  }catch(e){page('うまく、むかえられませんでした。','文字が途中で切れているかもしれません。もう一度コピーしてみてね。',.1,btn('もどる',()=>{draft.set('');talk()},'main'))}
 }
 
 /* ---- ずかん ---- */
@@ -282,15 +353,20 @@ function bar(title,label,fn){const b=el('div',null,'bar');b.append(el('h1',title
 function openZukan(){
   hush();zukan.hidden=false;sheetOff(true);zukan.scrollTop=0;zukan.replaceChildren(bar('ずかん','海にもどる',closeZukan));
   if(!list.length)zukan.append(el('p','まだだれもいません。海で会った子が、ここにならびます。','say'));
-  const v=toVoice();v.textContent='声で生まれた子に会いにいく';v.style.margin='0 0 6px';zukan.append(v,el('p','声で話して生まれた子は、ここにはいません。開いた先の右上「へや」にいます。','say guide'));
   const g=el('div',null,'grid');
-  lately().forEach(y=>{const b=btn('',()=>detail(y),'card');b.append(mini(y,120,114),el('b',y.name),el('small',y.meets.length+'回会った'));g.append(b)});
-  zukan.append(g,helpText());zukan.querySelector('button').focus({preventScroll:true});
+  lately().forEach(y=>{const b=btn('',()=>detail(y),'card');b.append(mini(y,120,114),el('b',y.name),el('small',(y.kind?y.kind+'　':'')+y.meets.length+'回会った'));g.append(b)});
+  zukan.append(g);
+  if(list.length){const b=btn('クロに見せる言葉をコピーする',()=>copyAll().then(()=>b.textContent='コピーしたよ。クロとの会話に貼ってね',()=>b.textContent='コピーできませんでした'),'quiet');b.style.cssText='display:block;margin:28px auto 0';zukan.append(b)}
+  zukan.querySelector('button').focus({preventScroll:true});
+}
+function copyAll(){
+  const t=lately().map(y=>'■'+y.name+(y.kind?'（'+y.kind+'）':'')+'\n'+y.meets.map(m=>showDay(m.day)+'　'+(m.said||'「'+y.voice+'」')+(m.a?'\n　'+m.q+' → '+m.a:'')).join('\n')).join('\n\n');
+  return navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject();
 }
 function detail(y){
   zukan.scrollTop=0;const d=el('div',null,'detail');
   d.append(mini(y,220,209),el('p',y.voice===SILENT?'いつもだまっている':'口ぐせ「'+y.voice+'」'),el('p','いる場所：'+y.place+'　さわると：'+TEX[y.tex][0],'say'));
-  const u=el('ul',null,'hist');[...y.meets].reverse().forEach(m=>u.append(el('li',showDay(m.day)+'　'+['とても小さかった','小さかった','ふつうの大きさ','大きかった','とても大きかった'][m.size-1])));
+  const u=el('ul',null,'hist');[...y.meets].reverse().forEach(m=>{const li=el('li',showDay(m.day)+'　'+['とても小さかった','小さかった','ふつうの大きさ','大きかった','とても大きかった'][m.size-1]);if(m.said)li.append(el('p',m.said,'said'));if(m.a)li.append(el('p',m.q+'\n'+m.a,'said'));u.append(li)});
   let sure=false;const del=btn('ずかんから消す',()=>{if(!sure){sure=true;del.textContent='もう一度押すと消えます（元にもどせません）';return}list=list.filter(o=>o.id!==y.id);save();start();openZukan()},'quiet');
   zukan.replaceChildren(bar(y.name,'ずかんへ',openZukan),d,u,del);zukan.querySelector('button').focus({preventScroll:true});
 }
